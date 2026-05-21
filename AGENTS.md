@@ -45,14 +45,13 @@ src/
   sqlLog/               # MyBatis Preparing/Parameters → 可执行 SQL
   kvToJson/             # 松散 KV（控制台输出）→ JSON
   explainPlan/          # 经典 EXPLAIN 输出 → 诊断列表
-sql.html                # 历史单页（逻辑已迁入 sqlLog），勿再作为主入口开发
-sql_lines.html          # 历史单页（逻辑已迁入 sqlLines）
+sql.html / sql_lines.html # 历史单页（已 .gitignore，逻辑在 sqlLog / sqlLines）
 ```
 
 上级目录曾有的独立项目（仅供参考，不在本仓库内）：
 
 - `../项目id提取/` → 已集成到 `sqlExtract`
-- 根目录 `sql.html` / `sql_lines.html` → 已集成
+- 根目录 `sql.html` / `sql_lines.html` → 已集成，不纳入 Git
 
 ## 布局与 UI 约定
 

@@ -16,5 +16,9 @@ dist.tar.gz
 *.swp
 *.swo
 
+# 历史单页（逻辑已迁入主应用，仅本地保留，不纳入版本库）
+sql.html
+sql_lines.html
+
 # 误生成的杂项文件
 =

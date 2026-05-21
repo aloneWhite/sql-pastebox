@@ -252,8 +252,9 @@ AI 辅助开发请阅读 [AGENTS.md](./AGENTS.md)（架构、约定与新增工�
 │   ├── kvToJson/           # 松散 KV → JSON
 │   ├── explainPlan/        # EXPLAIN 诊断
 │   └── i18n/               # 中英文文案
-├── sql.html                # 历史单页工具（已集成，可单独打开）
-└── sql_lines.html          # 历史单页工具（已集成，可单独打开）
+```
+
+历史单页 `sql.html`、`sql_lines.html` 仅建议本地保留（已加入 `.gitignore`），逻辑已并入主应用。
 ```
 
 ## 常用命令
