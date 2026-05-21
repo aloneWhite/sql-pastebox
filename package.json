@@ -1,0 +1,35 @@
+{
+  "name": "sql-pastebox",
+  "description": "Self-hosted static SQL pasteboard: MyBatis log to SQL, EXPLAIN diagnostics, MySQL CLI parse, JSON batch SQL (browser-only).",
+  "descriptionZh": "可内网自部署的静态 SQL 粘贴板：MyBatis 转 SQL、EXPLAIN 分析、MySQL 输出解析、JSON 批量 SQL，纯浏览器处理。",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=16"
+  },
+  "scripts": {
+    "predev": "node scripts/check-node.mjs",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "generate:favicon": "node scripts/generate-favicon.mjs",
+    "prepreview": "node scripts/check-node.mjs",
+    "preview": "vite preview",
+    "start": "npm run build && npm run preview",
+    "open:dist": "npm run build && npx --yes serve dist -l 4173"
+  },
+  "dependencies": {
+    "i18next": "^26.2.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-i18next": "^17.0.8",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "~5.3.3",
+    "vite": "^4.5.5"
+  }
+}

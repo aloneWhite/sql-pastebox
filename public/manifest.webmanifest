@@ -1,0 +1,22 @@
+{
+  "name": "sql粘贴板",
+  "short_name": "sql粘贴板",
+  "description": "Static SQL pasteboard: MyBatis, EXPLAIN, CLI parse, JSON/SQL. 静态 SQL 粘贴板，内网自部署。",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#2563eb",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "/favicon-180x180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
