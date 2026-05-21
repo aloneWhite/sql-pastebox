@@ -8,10 +8,8 @@ import {
   countPlaceholders,
   DEFAULT_JSON,
   DEFAULT_SQL_TEMPLATE,
-  FUNCTION_EXAMPLE,
   generateSql,
   PATH_EXAMPLE,
-  type QueryMode,
 } from '../sqlExtract/generator'
 
 type StatusType = '' | 'error' | 'ok'
@@ -19,7 +17,6 @@ type StatusType = '' | 'error' | 'ok'
 export default function SqlExtractView() {
   const { t } = useTranslation()
   const [jsonInput, setJsonInput] = useState(DEFAULT_JSON)
-  const [queryMode, setQueryMode] = useState<QueryMode>('path')
   const [queryInput, setQueryInput] = useState(PATH_EXAMPLE)
   const [sqlTemplate, setSqlTemplate] = useState(DEFAULT_SQL_TEMPLATE)
   const [output, setOutput] = useState('')
@@ -33,7 +30,7 @@ export default function SqlExtractView() {
   const [sqlCount, setSqlCount] = useState(0)
 
   const runGenerate = useCallback(() => {
-    const result = generateSql({ jsonInput, queryMode, queryInput, sqlTemplate })
+    const result = generateSql({ jsonInput, queryInput, sqlTemplate })
 
     setJsonCount(result.jsonCount)
     setPlaceholderCount(result.placeholderCount)
@@ -64,16 +61,11 @@ export default function SqlExtractView() {
       setStatus(t('sqlExtract.statusOk', { count: result.sqlList.length }))
       setStatusType('ok')
     }
-  }, [jsonInput, queryMode, queryInput, sqlTemplate, t])
+  }, [jsonInput, queryInput, sqlTemplate, t])
 
   useEffect(() => {
     runGenerate()
   }, [runGenerate])
-
-  const handleModeChange = (mode: QueryMode) => {
-    setQueryMode(mode)
-    setQueryInput(mode === 'function' ? FUNCTION_EXAMPLE : PATH_EXAMPLE)
-  }
 
   const handleCopy = async () => {
     if (!output) {
@@ -123,7 +115,6 @@ export default function SqlExtractView() {
   const handleLoadExample = () => {
     const defaults = sqlExtractExampleDefaults()
     setJsonInput(defaults.jsonInput)
-    setQueryMode(defaults.queryMode)
     setQueryInput(defaults.queryInput)
     setSqlTemplate(defaults.sqlTemplate)
     setPlaceholderCount(countPlaceholders(defaults.sqlTemplate))
@@ -173,28 +164,16 @@ export default function SqlExtractView() {
               <p className="hint">{t('sqlExtract.jsonHint')}</p>
             </div>
 
-            <div className="field mode-row">
-              <div>
-                <label htmlFor="queryMode">{t('sqlExtract.extractMode')}</label>
-                <select
-                  id="queryMode"
-                  value={queryMode}
-                  onChange={(e) => handleModeChange(e.target.value as QueryMode)}
-                >
-                  <option value="path">{t('sqlExtract.modePath')}</option>
-                  <option value="function">{t('sqlExtract.modeFunction')}</option>
-                </select>
-              </div>
-              <div>
-                <label htmlFor="queryInput">{t('sqlExtract.extractMethod')}</label>
-                <textarea
-                  id="queryInput"
-                  className="textarea textarea-compact textarea-short"
-                  value={queryInput}
-                  onChange={(e) => setQueryInput(e.target.value)}
-                  spellCheck={false}
-                />
-              </div>
+            <div className="field">
+              <label htmlFor="queryInput">{t('sqlExtract.fieldPaths')}</label>
+              <textarea
+                id="queryInput"
+                className="textarea textarea-compact textarea-short"
+                value={queryInput}
+                onChange={(e) => setQueryInput(e.target.value)}
+                spellCheck={false}
+              />
+              <p className="hint">{t('sqlExtract.pathHint')}</p>
             </div>
 
             <div className="field">

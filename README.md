@@ -166,24 +166,12 @@ BASE_PATH=/tools/sql-pastebox/ npm run build
 ### JSON / SQL 批量填充
 
 1. 粘贴 JSON（支持 JSON 数组、JSON Lines、多个连续 JSON 对象）
-2. 配置提取方式：
-   - **字段路径**：如 `item.code, id`
-   - **query 函数**：返回数组或带表头的制表符文本
+2. 填写 **字段路径**（逗号分隔），如 `item.code, id`
 3. 填写 SQL 模板，用两个单引号 `''` 作为占位符，例如：
    ```sql
    UPDATE demo_table SET code = '' WHERE id = '';
    ```
 4. 点击 **生成 SQL**，可复制或下载 TXT
-
-**query 函数示例：**
-
-```javascript
-function query(item) {
-  return [item.item.code, item.id];
-}
-```
-
-若返回多行制表符文本且首行为表头，会尝试按模板占位符字段名自动对齐列。
 
 ### SQL IN 子句
 

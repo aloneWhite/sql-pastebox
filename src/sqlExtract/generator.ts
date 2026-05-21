@@ -1,17 +1,11 @@
 import { getI18nPayload, localizedError, type I18nErrorPayload } from '../i18n/errors'
 
-export type QueryMode = 'path' | 'function'
-
 export type GenerateResult = {
   sqlList: string[]
   errors: I18nErrorPayload[]
   jsonCount: number
   placeholderCount: number
 }
-
-export const FUNCTION_EXAMPLE = `function query(item) {
-  return [item.item.code, item.id];
-}`
 
 export const PATH_EXAMPLE = 'item.code, id'
 
@@ -160,37 +154,12 @@ function getByPath(item: unknown, path: string): unknown {
 
 type Extractor = (item: unknown) => unknown
 
-function buildExtractor(mode: QueryMode, queryInput: string): Extractor {
-  if (mode === 'path') {
-    const paths = splitPathList(queryInput)
-    if (!paths.length) {
-      throw localizedError('errors.sqlExtract.emptyPaths')
-    }
-    return (item) => paths.map((path) => getByPath(item, path))
+function buildExtractor(queryInput: string): Extractor {
+  const paths = splitPathList(queryInput)
+  if (!paths.length) {
+    throw localizedError('errors.sqlExtract.emptyPaths')
   }
-
-  const source = queryInput.trim()
-  if (!source) {
-    throw localizedError('errors.sqlExtract.emptyFunction')
-  }
-
-  let fn: unknown
-  try {
-    fn = new Function(`"use strict"; return (${source});`)()
-  } catch {
-    try {
-      fn = new Function(`${source}; return query;`)()
-    } catch (fallbackError) {
-      const message =
-        fallbackError instanceof Error ? fallbackError.message : String(fallbackError)
-      throw localizedError('errors.sqlExtract.functionParse', { message })
-    }
-  }
-
-  if (typeof fn !== 'function') {
-    throw localizedError('errors.sqlExtract.functionMustReturnFn')
-  }
-  return fn as Extractor
+  return (item) => paths.map((path) => getByPath(item, path))
 }
 
 function normalizeCell(value: unknown): string {
@@ -346,7 +315,6 @@ function fillSql(template: string, values: unknown[]): string {
 
 export function generateSql(options: {
   jsonInput: string
-  queryMode: QueryMode
   queryInput: string
   sqlTemplate: string
 }): GenerateResult {
@@ -370,7 +338,7 @@ export function generateSql(options: {
 
   let extractor: Extractor | null = null
   try {
-    extractor = buildExtractor(options.queryMode, options.queryInput)
+    extractor = buildExtractor(options.queryInput)
   } catch (error) {
     errors.push(getI18nPayload(error))
   }

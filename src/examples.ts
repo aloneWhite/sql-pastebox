@@ -1,9 +1,7 @@
 import {
   DEFAULT_JSON,
   DEFAULT_SQL_TEMPLATE,
-  FUNCTION_EXAMPLE,
   PATH_EXAMPLE,
-  type QueryMode,
 } from './sqlExtract/generator'
 import { DEFAULT_SQL_TEMPLATE as SQL_LINES_TEMPLATE } from './sqlLines/generator'
 import { DEFAULT_LOOSE_KV_EXAMPLE } from './kvToJson/converter'
@@ -29,20 +27,17 @@ export {
   DEFAULT_JSON,
   DEFAULT_SQL_TEMPLATE,
   PATH_EXAMPLE,
-  FUNCTION_EXAMPLE,
   SQL_LINES_TEMPLATE,
   DEFAULT_LOOSE_KV_EXAMPLE,
 }
 
 export function sqlExtractExampleDefaults(): {
   jsonInput: string
-  queryMode: QueryMode
   queryInput: string
   sqlTemplate: string
 } {
   return {
     jsonInput: DEFAULT_JSON,
-    queryMode: 'path',
     queryInput: PATH_EXAMPLE,
     sqlTemplate: DEFAULT_SQL_TEMPLATE,
   }

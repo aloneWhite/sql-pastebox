@@ -86,7 +86,7 @@ sql.html / sql_lines.html # 历史单页（已 .gitignore，逻辑在 sqlLog / s
 ### JSON / SQL (`sqlExtract/generator.ts`)
 
 - JSON 输入：数组、JSON Lines、连续多对象（`parseJsonInput`）
-- 提取：`path` 逗号分隔路径，或 `function` 模式（`new Function`，有安全风险，仅本地工具）
+- 提取：逗号分隔字段路径（如 `item.code, id`），支持点号与 `[0]` 下标
 - SQL 模板占位符为连续 `''`；`generateSql` 为纯函数
 - 表头对齐：`targetAliases` 含常见字段别名映射，改别名时勿破坏现有用户模板
 
