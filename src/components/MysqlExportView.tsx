@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { downloadExcel } from '../exportExcel'
 import { MYSQL_CLI_EXAMPLE } from '../examples'
 import { formatI18nError } from '../i18n/format'
+import I18nHtml, { I18nHtmlMessage } from '../i18n/I18nHtml'
 import { isParseError, parseMysqlOutput, type ParseResult } from '../parser'
 
 export default function MysqlExportView() {
@@ -90,6 +91,11 @@ export default function MysqlExportView() {
           <div className="panel-header">
             <h3>{t('common.input')}</h3>
           </div>
+          {error && (
+            <div className="alert alert-error panel-error-block">
+              <I18nHtmlMessage message={formatI18nError(t, error)} />
+            </div>
+          )}
           <textarea
             className="textarea"
             value={input}
@@ -111,8 +117,6 @@ export default function MysqlExportView() {
               </div>
             )}
           </div>
-
-          {error && <div className="alert alert-error">{formatI18nError(t, error)}</div>}
 
           {!parsed && !error && (
             <div className="empty-state">
@@ -153,7 +157,7 @@ export default function MysqlExportView() {
       </main>
 
       <footer className="footer">
-        <p dangerouslySetInnerHTML={{ __html: t('mysql.footer') }} />
+        <I18nHtml as="p" i18nKey="mysql.footer" />
       </footer>
     </>
   )

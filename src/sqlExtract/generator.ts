@@ -1,28 +1,40 @@
 import { getI18nPayload, localizedError, type I18nErrorPayload } from '../i18n/errors'
+import { buildHeaderOrder } from '../sqlTemplate/columns'
+import { countPlaceholders, fillSql } from '../sqlTemplate/fill'
+
+export type ExtractTable = {
+  headers: string[]
+  rows: string[][]
+}
 
 export type GenerateResult = {
   sqlList: string[]
   errors: I18nErrorPayload[]
   jsonCount: number
   placeholderCount: number
+  extractTable: ExtractTable
 }
 
-export const PATH_EXAMPLE = 'item.code, id'
+const EMPTY_EXTRACT_TABLE: ExtractTable = { headers: [], rows: [] }
 
-export const DEFAULT_JSON = `[
-  {
-    "id": "1",
-    "item": {
-      "code": "A-001"
+export const PATH_EXAMPLE = 'records.id, records.item.code'
+
+export const DEFAULT_JSON = `{
+  "records": [
+    {
+      "id": "1",
+      "item": {
+        "code": "A-001"
+      }
+    },
+    {
+      "id": "2",
+      "item": {
+        "code": "A-002"
+      }
     }
-  },
-  {
-    "id": "2",
-    "item": {
-      "code": "A-002"
-    }
-  }
-]`
+  ]
+}`
 
 export const DEFAULT_SQL_TEMPLATE =
   "update demo_table set code = '' where id = '';"
@@ -139,17 +151,56 @@ function splitPathList(input: string): string[] {
     .filter(Boolean)
 }
 
+function splitPathSegments(path: string): string[] {
+  return path
+    .replace(/\[(\d+)\]/g, '.$1')
+    .split('.')
+    .filter((segment) => segment !== '')
+}
+
 function getByPath(item: unknown, path: string): unknown {
-  const normalized = path.replace(/\[(\d+)\]/g, '.$1')
-  return normalized.split('.').reduce<unknown>((current, key) => {
-    if (current == null || key === '') {
+  const segments = splitPathSegments(path)
+
+  function descend(current: unknown, index: number): unknown {
+    if (index >= segments.length) {
+      return current
+    }
+    if (current == null) {
       return undefined
     }
-    if (typeof current === 'object' && current !== null) {
-      return (current as Record<string, unknown>)[key]
+
+    const key = segments[index]
+
+    if (Array.isArray(current)) {
+      if (/^\d+$/.test(key)) {
+        return descend(current[Number(key)], index + 1)
+      }
+      const mapped = current.map((element) => descend(element, index))
+      if (mapped.every((value) => value === undefined)) {
+        return undefined
+      }
+      return mapped
     }
+
+    if (typeof current === 'object') {
+      const next = (current as Record<string, unknown>)[key]
+      if (next == null) {
+        return undefined
+      }
+      if (Array.isArray(next) && index < segments.length - 1) {
+        const nextKey = segments[index + 1]
+        if (/^\d+$/.test(nextKey)) {
+          return descend(next, index + 1)
+        }
+        return next.map((element) => descend(element, index + 1))
+      }
+      return descend(next, index + 1)
+    }
+
     return undefined
-  }, item)
+  }
+
+  return descend(item, 0)
 }
 
 type Extractor = (item: unknown) => unknown
@@ -166,71 +217,39 @@ function normalizeCell(value: unknown): string {
   return String(value == null ? '' : value).trim()
 }
 
-function splitDelimitedLine(line: string, delimiter: string): string[] {
-  return line.split(delimiter).map(normalizeCell)
+export function formatExtractCell(value: unknown): string {
+  if (value == null) {
+    return ''
+  }
+  if (typeof value === 'object') {
+    return JSON.stringify(value)
+  }
+  return String(value).trim()
 }
 
-function normalizeKey(value: string): string {
-  return String(value || '')
-    .trim()
-    .replace(/[\s_\-./]/g, '')
-    .toLowerCase()
-}
-
-function targetAliases(target: string): string[] {
-  const normalized = normalizeKey(target)
-  const aliases = [target]
-
-  if (
-    normalized.includes('projectnumber') ||
-    normalized.includes('projectno') ||
-    normalized.includes('projectcode')
-  ) {
-    aliases.push(
-      'projectNumber',
-      'project_number',
-      'project_no',
-      'projectCode',
-      'project_code',
-      'bizCode',
-      'biz_code',
+function resolveTableHeaders(paths: string[], columnCount: number): string[] {
+  if (columnCount === paths.length) {
+    return paths
+  }
+  if (paths.length === 1) {
+    return Array.from({ length: columnCount }, (_, index) =>
+      columnCount === 1 ? paths[0] : `${paths[0]}[${index}]`,
     )
   }
-
-  if (normalized.includes('projectid') || normalized === 'id' || normalized.endsWith('id')) {
-    aliases.push('ID', 'id', 'projectId', 'project_id')
-  }
-
-  return [...new Set(aliases.map(normalizeKey))]
+  return Array.from({ length: columnCount }, (_, index) => paths[index] ?? `col${index + 1}`)
 }
 
-function getPlaceholderTargets(template: string): string[] {
-  const targets: string[] = []
-  const pattern = /([a-zA-Z_][\w.]*)\s*=\s*''/g
-  let match = pattern.exec(template)
-
-  while (match) {
-    const parts = match[1].split('.')
-    targets.push(parts[parts.length - 1])
-    match = pattern.exec(template)
+export function buildExtractTableTsv(table: ExtractTable): string {
+  if (!table.rows.length) {
+    return ''
   }
-
-  return targets
+  const headerLine = table.headers.join('\t')
+  const body = table.rows.map((row) => row.join('\t')).join('\n')
+  return headerLine ? `${headerLine}\n${body}` : body
 }
 
-function buildHeaderOrder(headers: string[], template: string): number[] | null {
-  const targets = getPlaceholderTargets(template)
-  if (!targets.length) {
-    return null
-  }
-
-  const normalizedHeaders = headers.map(normalizeKey)
-  const order = targets.map((target) => {
-    const aliases = targetAliases(target)
-    return normalizedHeaders.findIndex((header) => aliases.includes(header))
-  })
-
-  return order.every((index) => index !== -1) ? order : null
+function splitDelimitedLine(line: string, delimiter: string): string[] {
+  return line.split(delimiter).map(normalizeCell)
 }
 
 function parseDelimitedRows(
@@ -262,6 +281,57 @@ function parseDelimitedRows(
   return parsedRows.filter((row) => row.length === placeholderTotal)
 }
 
+function expandExtractedValues(
+  values: unknown[],
+  placeholderTotal: number,
+  template: string,
+): unknown[][] {
+  if (!values.length) {
+    return []
+  }
+
+  if (values.length === 1) {
+    const only = values[0]
+    if (typeof only === 'string') {
+      const delimitedRows = parseDelimitedRows(only, placeholderTotal, template)
+      if (delimitedRows) {
+        return delimitedRows
+      }
+    }
+
+    if (Array.isArray(only) && only.length > 0) {
+      if (only.every((row) => row && typeof row === 'object' && !Array.isArray(row))) {
+        const keys = Object.keys(only[0] as object)
+        return (only as Record<string, unknown>[]).map((row) =>
+          keys.map((key) => row[key]),
+        )
+      }
+
+      if (only.every((row) => row == null || typeof row !== 'object')) {
+        return only.map((scalar) => [scalar])
+      }
+    }
+  }
+
+  const columns = values.map((value) => (Array.isArray(value) ? value : [value]))
+  const rowCount = columns[0]?.length ?? 0
+  if (!rowCount) {
+    return []
+  }
+
+  for (const column of columns) {
+    if (column.length !== rowCount) {
+      throw localizedError('errors.sqlExtract.arrayLengthMismatch', {
+        lengths: columns.map((col) => col.length).join(', '),
+      })
+    }
+  }
+
+  return Array.from({ length: rowCount }, (_, rowIndex) =>
+    columns.map((column) => column[rowIndex]),
+  )
+}
+
 function normalizeRows(
   value: unknown,
   placeholderTotal: number,
@@ -275,15 +345,7 @@ function normalizeRows(
   }
 
   if (Array.isArray(value)) {
-    if (value.every((row) => Array.isArray(row))) {
-      return value as unknown[][]
-    }
-
-    if (value.every((row) => row && typeof row === 'object')) {
-      return value.map((row) => Object.values(row as object))
-    }
-
-    return [value]
+    return expandExtractedValues(value, placeholderTotal, template)
   }
 
   if (value && typeof value === 'object') {
@@ -293,25 +355,7 @@ function normalizeRows(
   return [[value]]
 }
 
-function sqlEscape(value: unknown): string {
-  if (value == null) {
-    return ''
-  }
-  return String(value).replace(/'/g, "''")
-}
-
-export function countPlaceholders(template: string): number {
-  return (template.match(/''/g) || []).length
-}
-
-function fillSql(template: string, values: unknown[]): string {
-  let index = 0
-  return template.replace(/''/g, () => {
-    const escaped = sqlEscape(values[index])
-    index += 1
-    return `'${escaped}'`
-  })
-}
+export { countPlaceholders } from '../sqlTemplate/fill'
 
 export function generateSql(options: {
   jsonInput: string
@@ -349,15 +393,25 @@ export function generateSql(options: {
       errors,
       jsonCount: items.length,
       placeholderCount: templatePlaceholderCount,
+      extractTable: EMPTY_EXTRACT_TABLE,
     }
   }
 
+  const paths = splitPathList(options.queryInput)
   const extract = extractor
   const sqlList: string[] = []
+  const extractTable: ExtractTable = { headers: [], rows: [] }
+
   items.forEach((item, itemIndex) => {
     try {
       const rows = normalizeRows(extract(item), templatePlaceholderCount, template)
       rows.forEach((values, rowIndex) => {
+        const cells = values.map((value) => formatExtractCell(value))
+        if (!extractTable.headers.length && cells.length > 0) {
+          extractTable.headers = resolveTableHeaders(paths, cells.length)
+        }
+        extractTable.rows.push(cells)
+
         if (values.length !== templatePlaceholderCount) {
           errors.push({
             key: 'errors.sqlExtract.extractRowMismatch',
@@ -394,6 +448,7 @@ export function generateSql(options: {
     errors,
     jsonCount: items.length,
     placeholderCount: templatePlaceholderCount,
+    extractTable,
   }
 }
 

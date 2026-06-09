@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MYBATIS_LOG_EXAMPLE } from '../examples'
 import { formatI18nError } from '../i18n/format'
+import { I18nHtmlMessage } from '../i18n/I18nHtml'
 import { convertMybatisLog } from '../sqlLog/converter'
 
 export default function SqlLogView() {
@@ -63,6 +64,11 @@ export default function SqlLogView() {
           <div className="panel-header">
             <h3>{t('sqlLog.logInput')}</h3>
           </div>
+          {input.trim() && !result.ok && (
+            <div className="alert alert-error panel-error-block">
+              <I18nHtmlMessage message={formatI18nError(t, result.error)} />
+            </div>
+          )}
           <textarea
             className="textarea"
             value={input}
@@ -90,10 +96,6 @@ export default function SqlLogView() {
                 {t('common.loadExample')}
               </button>
             </div>
-          )}
-
-          {input.trim() && !result.ok && (
-            <div className="alert alert-error">{formatI18nError(t, result.error)}</div>
           )}
 
           {result.ok && result.sql && (

@@ -10,6 +10,8 @@
 |--------|------|------|----------|
 | `mysql` | MySQL 解析 | `MysqlExportView.tsx` | `parser.ts` → `exportExcel.ts` |
 | `sql-extract` | JSON / SQL | `SqlExtractView.tsx` | `sqlExtract/generator.ts` |
+| `seq-gen` | 自增列 | `SequenceGenView.tsx` | `sequenceGen/generator.ts` + `excelDraft.ts` |
+| `excel-sql` | Excel 拼 SQL | `ExcelSqlView.tsx` | `excelSql/generator.ts` + `sqlTemplate/*` |
 | `sql-lines` | SQL IN | `SqlLinesView.tsx` | `sqlLines/generator.ts` |
 | `sql-log` | MyBatis | `SqlLogView.tsx` | `sqlLog/converter.ts` |
 | `kv-to-json` | 转 JSON | `KvToJsonView.tsx` | `kvToJson/converter.ts` |
@@ -41,6 +43,9 @@ src/
   exportExcel.ts        # xlsx 导出
   components/*View.tsx  # 各工具页面（仅 UI + 状态）
   sqlExtract/           # JSON 解析、字段提取、SQL 模板填充
+  excelSql/             # Excel 表格粘贴 → 批量 SQL + Excel 公式
+  sequenceGen/          # 自增序列与 Excel 数据合并；excelDraft 供 excel-sql 载入
+  sqlTemplate/          # SQL 模板占位符、列映射、表格解析（sqlExtract / excelSql 共用）
   sqlLines/             # IN 子句生成、SQL 模板 in () 替换
   sqlLog/               # MyBatis Preparing/Parameters → 可执行 SQL
   kvToJson/             # 松散 KV（控制台输出）→ JSON
@@ -89,6 +94,20 @@ sql.html / sql_lines.html # 历史单页（已 .gitignore，逻辑在 sqlLog / s
 - 提取：逗号分隔字段路径（如 `item.code, id`），支持点号与 `[0]` 下标
 - SQL 模板占位符为连续 `''`；`generateSql` 为纯函数
 - 表头对齐：`targetAliases` 含常见字段别名映射，改别名时勿破坏现有用户模板
+
+### 自增列 (`sequenceGen/`)
+
+- `mergeSequenceWithData`：按行数或粘贴数据生成 BigInt 序列列，与现有 Tab 表格合并
+- `parseSequenceStart` / `generateSequenceValues` 支持雪花 ID 等超长整数
+- `excelDraft.ts`：`saveExcelTableDraft` / `readExcelTableDraft`，供「在 Excel 拼 SQL 中使用」跨工具传递
+
+### Excel 拼 SQL (`excelSql/generator.ts`)
+
+- 输入为 Excel 复制的 Tab/逗号分隔表格；默认首行为表头
+- 列映射：`buildColumnOrder` 按 `字段 = ''` / INSERT 列名匹配表头；无表头时列名为 A/B/C，`&&A` 按列字母引用
+- **自增字段**：`autoIncrementFields` + `autoIncrementStart`（BigInt，复用 `sequenceGen/autoIncrement.ts`）；与「自增列」工具并存，后者用于先合并表格再粘贴
+- 输出批量 SQL + `buildExcelFormula` 生成的 Excel 拼接公式（`&` 连接，可向下填充）
+- 共享 `sqlTemplate/fill.ts`（`countPlaceholders`、`fillSql`）
 
 ### SQL IN (`sqlLines/generator.ts`)
 

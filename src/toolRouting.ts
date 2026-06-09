@@ -1,6 +1,8 @@
 export const TOOL_IDS = [
   'mysql',
   'sql-extract',
+  'seq-gen',
+  'excel-sql',
   'sql-lines',
   'sql-log',
   'kv-to-json',

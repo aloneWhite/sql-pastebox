@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DEFAULT_LOOSE_KV_EXAMPLE } from '../examples'
 import { formatI18nError } from '../i18n/format'
+import I18nHtml, { I18nHtmlMessage } from '../i18n/I18nHtml'
 import { convertLooseKvToJson } from '../kvToJson/converter'
 
 export default function KvToJsonView() {
@@ -63,6 +64,11 @@ export default function KvToJsonView() {
           <div className="panel-header">
             <h3>{t('kvToJson.rawText')}</h3>
           </div>
+          {input.trim() && !result.ok && (
+            <div className="alert alert-error panel-error-block">
+              <I18nHtmlMessage message={formatI18nError(t, result.error)} />
+            </div>
+          )}
           <textarea
             className="textarea"
             value={input}
@@ -70,7 +76,7 @@ export default function KvToJsonView() {
             placeholder={t('kvToJson.placeholder')}
             spellCheck={false}
           />
-          <p className="hint panel-hint" dangerouslySetInnerHTML={{ __html: t('kvToJson.hint') }} />
+          <I18nHtml as="p" className="hint panel-hint" i18nKey="kvToJson.hint" />
         </section>
 
         <section className="panel">
@@ -92,10 +98,6 @@ export default function KvToJsonView() {
                 {t('common.loadExample')}
               </button>
             </div>
-          )}
-
-          {input.trim() && !result.ok && (
-            <div className="alert alert-error">{formatI18nError(t, result.error)}</div>
           )}
 
           {result.ok && (

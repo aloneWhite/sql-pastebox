@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SQL_LINES_TEMPLATE, SQL_LINES_VALUES_EXAMPLE } from '../examples'
 import { convertToSqlIn } from '../sqlLines/generator'
+import I18nHtml from '../i18n/I18nHtml'
 
 export default function SqlLinesView() {
   const { t } = useTranslation()
@@ -62,7 +63,7 @@ export default function SqlLinesView() {
       <header className="view-header view-header-split">
         <div>
           <h2>{t('sqlLines.title')}</h2>
-          <p className="subtitle" dangerouslySetInnerHTML={{ __html: t('sqlLines.subtitle') }} />
+          <I18nHtml as="p" className="subtitle" i18nKey="sqlLines.subtitle" />
         </div>
         <div className="view-toolbar">
           <button
@@ -144,7 +145,7 @@ export default function SqlLinesView() {
               placeholder="SELECT * FROM t WHERE code IN () AND status = '0';"
               spellCheck={false}
             />
-            <p className="hint" dangerouslySetInnerHTML={{ __html: t('sqlLines.templateHint') }} />
+            <I18nHtml as="p" className="hint" i18nKey="sqlLines.templateHint" />
           </div>
 
           {showInClauseOnly && (

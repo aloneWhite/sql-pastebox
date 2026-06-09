@@ -1,6 +1,6 @@
 {
-  "name": "sql粘贴板",
-  "short_name": "sql粘贴板",
+  "name": "SQL粘贴板",
+  "short_name": "SQL粘贴板",
   "description": "Static SQL pasteboard: MyBatis, EXPLAIN, CLI parse, JSON/SQL. 静态 SQL 粘贴板，内网自部署。",
   "start_url": ".",
   "display": "standalone",

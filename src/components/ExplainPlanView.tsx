@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { EXPLAIN_PLAN_EXAMPLE } from '../examples'
 import { analyzeExplainPlan } from '../explainPlan/analyzer'
 import { formatI18nError } from '../i18n/format'
+import { I18nHtmlMessage } from '../i18n/I18nHtml'
 
 export default function ExplainPlanView() {
   const { t, i18n } = useTranslation()
@@ -48,6 +49,11 @@ export default function ExplainPlanView() {
           <div className="panel-header">
             <h3>{t('explain.input')}</h3>
           </div>
+          {input.trim() && !result.ok && (
+            <div className="alert alert-error panel-error-block">
+              <I18nHtmlMessage message={formatI18nError(t, result.error)} />
+            </div>
+          )}
           <textarea
             className="textarea"
             value={input}
@@ -80,10 +86,6 @@ export default function ExplainPlanView() {
                 {t('common.loadExample')}
               </button>
             </div>
-          )}
-
-          {input.trim() && !result.ok && (
-            <div className="alert alert-error">{formatI18nError(t, result.error)}</div>
           )}
 
           {result.ok && (

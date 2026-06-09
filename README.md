@@ -39,6 +39,8 @@
 |------|------|
 | **MySQL 解析** | 粘贴 `mysql` 命令行查询结果，解析为表格并导出 Excel |
 | **JSON / SQL** | 从 JSON 批量提取字段，按 SQL 模板生成更新/插入语句 |
+| **自增列** | 生成自增序列并与 Excel 数据合并为完整表格，可一键带入 Excel 拼 SQL |
+| **Excel 拼 SQL** | 粘贴表格（含自增列合并结果），按模板批量生成 SQL，并可复制 Excel 拼接公式 |
 | **SQL IN** | 每行一个值，生成 `IN (...)` 子句，并可填入完整 SQL 模板 |
 | **MyBatis** | 将日志中的 `Preparing:` / `Parameters:` 合并为可执行 SQL |
 | **转 JSON** | 将控制台/调试输出的松散「字段 + 冒号 + 值」文本转为标准 JSON |
@@ -172,6 +174,23 @@ BASE_PATH=/tools/sql-pastebox/ npm run build
    UPDATE demo_table SET code = '' WHERE id = '';
    ```
 4. 点击 **生成 SQL**，可复制或下载 TXT
+
+### 自增列与数据合并
+
+1. 左侧粘贴现有 Excel 列/表（如只有 `code` 列），或留空并指定行数
+2. 设置 **起始值**、**步长**、**序列列名**（默认 `id`）及插入位置（第一列/最后一列）
+3. 点击 **合并**，右侧得到含自增 ID 的完整 Tab 分隔表格
+4. 可复制、下载，或点 **在 Excel 拼 SQL 中使用** 自动跳转到 Excel 拼 SQL 并载入表格
+
+### Excel 表格拼 SQL
+
+1. 粘贴表格数据：可直接从 Excel 复制，或使用「自增列」工具合并后的结果
+2. 填写 SQL 模板，用 `&&A`、`&&B` 按列引用（有表头时也可按字段名对齐 `''` 占位符），例如：
+   ```sql
+   insert into demo_table (id, code) values ('&&A', '&&B');
+   ```
+3. 有表头时按字段名对齐列；**无表头**时列自动命名为 A、B、C…，模板中可用 `&&A`、`&&B` 按列引用
+4. 右侧还可 **复制 Excel 公式**，粘贴到表格中向下填充，在 Excel 内直接拼出 SQL
 
 ### SQL IN 子句
 
